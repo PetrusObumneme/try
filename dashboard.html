@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Investment App</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <nav class="navbar">
+    <h1 class="logo">💹 InvestmentApp</h1>
+    <button id="logoutBtn" class="logout-btn">Logout</button>
+  </nav>
+
+  <div class="dashboard-container">
+    <h2>Welcome, <span id="displayName">Loading...</span> 👋</h2>
+
+    <div class="stats">
+      <div class="card">
+        <h3>Bitcoin (BTC)</h3>
+        <p>$42,300</p>
+      </div>
+      <div class="card">
+        <h3>Ethereum (ETH)</h3>
+        <p>$3,200</p>
+      </div>
+      <div class="card">
+        <h3>Active Users</h3>
+        <p>1,245+</p>
+      </div>
+      <div class="card">
+        <h3>AI Trading Bots</h3>
+        <p>Running...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+    // 🔑 Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7WqN7YtyKdJ8UePtQOChJtUIm4EsfRs8",
+      authDomain: "investmentapp-f832b.firebaseapp.com",
+      projectId: "investmentapp-f832b",
+      storageBucket: "investmentapp-f832b.appspot.com",
+      messagingSenderId: "503800883963",
+      appId: "1:503800883963:web:fca1014b67e63accb15e5e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // 👤 Load User Info
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          document.getElementById("displayName").textContent = docSnap.data().fullname;
+        } else {
+          document.getElementById("displayName").textContent = "Investor";
+        }
+      } else {
+        window.location.href = "login.html"; // redirect if not logged in
+      }
+    });
+
+    // 🚪 Logout
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>
